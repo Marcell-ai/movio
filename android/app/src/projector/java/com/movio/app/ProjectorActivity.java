@@ -14,6 +14,8 @@ import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -130,7 +132,7 @@ public class ProjectorActivity extends Activity {
         });
         connectionRow.addView(addressInput, new LinearLayout.LayoutParams(0, dp(56), 1));
 
-        connectButton = button("Connect");
+        connectButton = button("Connect", SURFACE, TEXT);
         connectButton.setOnClickListener(view -> connectToProjector());
         LinearLayout.LayoutParams connectParams = new LinearLayout.LayoutParams(dp(140), dp(56));
         connectParams.leftMargin = dp(12);
@@ -150,16 +152,13 @@ public class ProjectorActivity extends Activity {
         addControlRow("Volume −", "VOL_DOWN", "Volume +", "VOL_UP");
         addControlRow("Home", "NAV_HOME", "Input", "INPUT_SOURCE");
 
-        Button powerButton = button("Power off");
+        Button powerButton = button("Power off", 0xFF6D3434, TEXT);
         powerButton.setOnClickListener(view -> confirmPowerOff());
-        powerButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF6D3434));
         controlButtons.add(powerButton);
         addSpacedView(powerButton, 8);
 
-        watchButton = button("Watch movies with Movio");
+        watchButton = button("Watch movies with Movio", ACCENT, BACKGROUND);
         watchButton.setOnClickListener(view -> openMovio());
-        watchButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));
-        watchButton.setTextColor(BACKGROUND);
         LinearLayout.LayoutParams watchParams = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             dp(58)
@@ -169,6 +168,8 @@ public class ProjectorActivity extends Activity {
 
         setBusy(false);
         setContentView(scrollView);
+        addressInput.clearFocus();
+        connectButton.requestFocus();
     }
 
     private void connectToProjector() {
@@ -230,7 +231,7 @@ public class ProjectorActivity extends Activity {
     }
 
     private Button commandButton(String label, String command) {
-        Button control = button(label);
+        Button control = button(label, SURFACE, TEXT);
         control.setOnClickListener(view -> sendCommand(command));
         controlButtons.add(control);
         return control;
@@ -286,9 +287,24 @@ public class ProjectorActivity extends Activity {
                 @Override
                 public boolean shouldOverrideUrlLoading(
                     WebView view,
-                    android.webkit.WebResourceRequest request
+                    WebResourceRequest request
                 ) {
                     return "http".equalsIgnoreCase(request.getUrl().getScheme());
+                }
+
+                @Override
+                public void onReceivedError(
+                    WebView view,
+                    WebResourceRequest request,
+                    WebResourceError error
+                ) {
+                    super.onReceivedError(view, request, error);
+                    if (request.isForMainFrame()) {
+                        mainHandler.post(() -> {
+                            showDashboard();
+                            statusView.setText("Could not load Movio: " + error.getDescription());
+                        });
+                    }
                 }
             });
             movioWebView.setBackgroundColor(BACKGROUND);
@@ -319,13 +335,21 @@ public class ProjectorActivity extends Activity {
         }
     }
 
-    private Button button(String label) {
+    private Button button(String label, int backgroundColor, int textColor) {
         Button button = new Button(this);
         button.setText(label);
-        button.setTextColor(TEXT);
+        button.setTextColor(textColor);
         button.setTextSize(16);
-        button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(SURFACE));
+        button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(backgroundColor));
         button.setFocusable(true);
+        button.setFocusableInTouchMode(true);
+        button.setClickable(true);
+        button.setOnFocusChangeListener((view, hasFocus) -> {
+            button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                hasFocus ? ACCENT : backgroundColor
+            ));
+            button.setTextColor(hasFocus ? BACKGROUND : textColor);
+        });
         return button;
     }
 
