@@ -59,9 +59,14 @@ For deployment across multiple serverless instances, optional Upstash Redis cred
 
 Without them, API rate limiting uses process-local memory and is not shared across instances.
 
-## Android TV
+## Android apps
 
-The Android app is a landscape, Android TV-launchable Capacitor client. It loads the hosted app configured in `capacitor.config.ts`, so the APK requires an internet connection and that site to remain available. It is not a self-contained offline build.
+The Android build produces two installable variants:
+
+- **Movio** is the landscape Android TV Capacitor client and loads the hosted app configured in `capacitor.config.ts`.
+- **Movio Projector** bundles a native control dashboard in its APK and opens the hosted Movio movie experience inside the app. Movie discovery, TMDB requests, and streaming still require internet and the hosted Movio site.
+
+The projector controls require a compatible Lumina Go API on the projector at port `8899`. Enter its private LAN IPv4 address in the app; the app does not scan the network. The API has no authentication, so use it only on a trusted local network. The app allows only a fixed set of projector commands and cannot power the device on while it is offline.
 
 On Windows, install Node.js and the Android SDK, then run:
 
@@ -70,7 +75,7 @@ npm ci
 npm run android:assemble-debug
 ```
 
-The installable debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Android TV remote navigation uses the web UI's visible focus states; a signed release APK requires your own Android signing configuration. If native plugins change, run `npm run android:sync` before building.
+The debug APKs are written to `android/app/build/outputs/apk/movio/debug/` and `android/app/build/outputs/apk/projector/debug/`. Android TV remote navigation uses the web UI's visible focus states; a signed release APK requires your own Android signing configuration. If Capacitor plugins change, run `npm run android:sync` before building.
 
 ## Architecture
 

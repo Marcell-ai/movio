@@ -16,6 +16,17 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    flavorDimensions += "app"
+    productFlavors {
+        movio {
+            dimension "app"
+            applicationId "com.movio.app"
+        }
+        projector {
+            dimension "app"
+            applicationId "com.movio.projector"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
