@@ -16,7 +16,7 @@ const ROUTES: { pattern: RegExp; ttl: number }[] = [
   { pattern: /^trending\/(movie|tv)\/(day|week)$/, ttl: HOUR },
   { pattern: /^configuration\/countries$/, ttl: 7 * DAY },
   { pattern: /^discover\/(movie|tv)$/, ttl: HOUR },
-  { pattern: /^search\/(movie|tv)$/, ttl: HOUR },
+  { pattern: /^search\/(movie|person|tv)$/, ttl: HOUR },
   { pattern: /^genre\/(movie|tv)\/list$/, ttl: 7 * DAY },
   { pattern: /^(movie|tv)\/\d+$/, ttl: 6 * HOUR },
   { pattern: /^tv\/\d+\/season\/\d+$/, ttl: 6 * HOUR },

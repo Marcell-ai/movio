@@ -1,8 +1,8 @@
 "use client";
 
 import { tmdb } from "@/api/tmdb-client";
-import { getSearchSuggestions, parseGenreCountrySearch } from "@/utils/search";
-import type { GenreCountrySearch } from "@/utils/search";
+import { getSearchSuggestions, parseActorSearch, parseGenreCountrySearch } from "@/utils/search";
+import type { SearchIntent } from "@/utils/search";
 import SearchInput from "@/components/ui/input/SearchInput";
 import ContentTypeSelection from "@/components/ui/other/ContentTypeSelection";
 import Highlight from "@/components/ui/other/Highlight";
@@ -21,7 +21,7 @@ import { useCallback, useState } from "react";
 
 interface SearchFilterProps extends React.HTMLAttributes<HTMLFormElement> {
   isLoading?: boolean;
-  onSearchSubmit?: (value: string, genreCountrySearch?: GenreCountrySearch | null) => void;
+  onSearchSubmit?: (value: string, searchIntent?: SearchIntent | null) => void;
 }
 
 const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, ...props }) => {
@@ -36,7 +36,23 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
     defaultValue: [],
   });
   const hasMultipleTerms = searchQuery.trim().split(/\s+/).filter(Boolean).length > 1;
-  const { data: genres, isPending: isGenresPending, isError: isGenresError } = useQuery({
+  const hasActorQuery = content === "movie" && searchQuery.trim().length > 2 && !triggered;
+  const actorSearchEnabled = hasActorQuery && debouncedSearchQuery.trim().length > 2;
+  const {
+    data: people,
+    isPending: isPeoplePending,
+    isError: isPeopleError,
+  } = useQuery({
+    enabled: actorSearchEnabled,
+    queryKey: ["search-people", debouncedSearchQuery],
+    queryFn: () => tmdb.search.people({ query: debouncedSearchQuery, page: 1 }),
+    staleTime: 1000 * 60 * 5,
+  });
+  const {
+    data: genres,
+    isPending: isGenresPending,
+    isError: isGenresError,
+  } = useQuery({
     enabled: hasMultipleTerms && !triggered,
     queryKey: ["search-intent-genres", content],
     queryFn: () => (content === "movie" ? tmdb.genres.movies() : tmdb.genres.tvShows()),
@@ -61,6 +77,13 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
     genres?.genres ?? [],
     countries ?? [],
   );
+  const peopleResults = people?.results ?? [];
+  const hasCurrentActorResults = searchQuery.trim() === debouncedSearchQuery.trim();
+  const actorSearch = hasCurrentActorResults ? parseActorSearch(searchQuery, peopleResults) : null;
+  const isActorLookupLoading =
+    hasActorQuery &&
+    (searchQuery.trim() !== debouncedSearchQuery.trim() || isPeoplePending);
+  const actorLookupFailed = actorSearchEnabled && isPeopleError;
   const enableFetch = debouncedSearchQuery.length > 3 && !isLoading && !triggered;
   const { data, isFetching } = useQuery({
     enabled: enableFetch,
@@ -71,13 +94,27 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
   });
   const showSuggestions = enableFetch && !isFetching;
   const showIntentSuggestion = Boolean(genreCountrySearch) && !triggered && !isLoading;
+  const showActorSuggestions =
+    content === "movie" &&
+    hasCurrentActorResults &&
+    !triggered &&
+    !isLoading &&
+    peopleResults.length > 0;
   const showHistory =
-    !showIntentSuggestion && !showSuggestions && !isEmpty(searchHistories) && !isLoading && !triggered;
+    !showIntentSuggestion &&
+    !showActorSuggestions &&
+    !showSuggestions &&
+    !isEmpty(searchHistories) &&
+    !isLoading &&
+    !triggered;
   const showSuggestionList =
-    showIntentSuggestion || (showSuggestions && !isEmpty(data?.data)) || showHistory;
+    showIntentSuggestion ||
+    showActorSuggestions ||
+    (showSuggestions && !isEmpty(data?.data)) ||
+    showHistory;
 
   const submitSearch = useCallback(
-    (value: string, intent?: GenreCountrySearch | null) => {
+    (value: string, intent?: SearchIntent | null) => {
       setTriggered(!isEmpty(value));
       onSearchSubmit?.(value, intent);
       if (value && !searchHistories.includes(value)) {
@@ -92,10 +129,17 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
-      if (isIntentLookupLoading) return;
-      submitSearch(searchQuery, genreCountrySearch);
+      if (isIntentLookupLoading || isActorLookupLoading) return;
+      submitSearch(searchQuery, actorSearch ?? genreCountrySearch);
     },
-    [genreCountrySearch, isIntentLookupLoading, searchQuery, submitSearch],
+    [
+      actorSearch,
+      genreCountrySearch,
+      isActorLookupLoading,
+      isIntentLookupLoading,
+      searchQuery,
+      submitSearch,
+    ],
   );
 
   const handleClear = useCallback(() => {
@@ -118,7 +162,7 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
           <SearchInput
             autoFocus
             placeholder={`Search your favorite ${content === "movie" ? "movies" : "TV shows"}...`}
-            isLoading={isLoading || isIntentLookupLoading}
+            isLoading={isLoading || isIntentLookupLoading || isActorLookupLoading}
             value={searchQuery}
             onValueChange={(val) => {
               setSearchQuery(val);
@@ -136,7 +180,7 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
               >
                 <Button
                   aria-label="Submit search"
-                  isLoading={isLoading || isIntentLookupLoading}
+                  isLoading={isLoading || isIntentLookupLoading || isActorLookupLoading}
                   isIconOnly={mobile}
                   type="submit"
                   radius="full"
@@ -157,6 +201,11 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
         {intentLookupFailed && !isIntentLookupLoading && (
           <p role="status" className="text-danger absolute top-12 z-999 w-full text-sm md:top-13">
             Couldn&apos;t load country and genre filters. You can still search by title.
+          </p>
+        )}
+        {actorLookupFailed && (
+          <p role="status" className="text-danger absolute top-12 z-999 w-full text-sm md:top-13">
+            Couldn&apos;t search actor names. You can still search by movie title.
           </p>
         )}
         {showSuggestionList && (
@@ -195,6 +244,27 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ isLoading, onSearchSubmit, 
                       </div>
                     </ListboxItem>
                   )}
+                  {showActorSuggestions &&
+                    peopleResults.slice(0, 5).map((person) => (
+                      <ListboxItem
+                        key={`actor-${person.id}`}
+                        className="text-start"
+                        startContent={<Search className="text-primary" />}
+                        textValue={`Movies starring ${person.name}`}
+                        onPress={() =>
+                          submitSearch(searchQuery, {
+                            content: "movie",
+                            personId: person.id,
+                            personName: person.name,
+                          })
+                        }
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span>Movies starring {person.name}</span>
+                          <span className="text-muted-foreground text-xs">Actor</span>
+                        </div>
+                      </ListboxItem>
+                    ))}
                   {showHistory &&
                     searchHistories.map((history, index) => (
                       <ListboxItem

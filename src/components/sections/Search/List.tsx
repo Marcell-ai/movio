@@ -7,7 +7,7 @@ import useDiscoverFilters from "@/hooks/useDiscoverFilters";
 import { ContentType } from "@/types";
 import { isEmpty } from "@/utils/helpers";
 import { getLoadingLabel } from "@/utils/movies";
-import type { GenreCountrySearch } from "@/utils/search";
+import type { SearchIntent } from "@/utils/search";
 import { Spinner } from "@heroui/react";
 import { useInViewport } from "@mantine/hooks";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -20,7 +20,7 @@ type FetchType = {
   page: number;
   type: ContentType;
   query: string;
-  genreCountrySearch: GenreCountrySearch | null;
+  searchIntent: SearchIntent | null;
 };
 
 type SearchResults =
@@ -33,13 +33,16 @@ const fetchData = ({
   page,
   type = "movie",
   query,
-  genreCountrySearch,
+  searchIntent,
 }: FetchType): Promise<SearchResults> => {
-  if (genreCountrySearch?.content === type) {
+  if (searchIntent?.content === type && "personId" in searchIntent) {
+    return tmdb.discover.movie({ page, with_cast: String(searchIntent.personId) });
+  }
+  if (searchIntent?.content === type && "genreId" in searchIntent) {
     const options = {
       page,
-      with_genres: String(genreCountrySearch.genreId),
-      with_origin_country: genreCountrySearch.countryCode,
+      with_genres: String(searchIntent.genreId),
+      with_origin_country: searchIntent.countryCode,
     };
     if (type === "movie") return tmdb.discover.movie(options);
     return tmdb.discover.tvShow(options);
@@ -52,10 +55,8 @@ const SearchList = () => {
   const { content } = useDiscoverFilters();
   const { ref, inViewport } = useInViewport();
   const [submittedSearchQuery, setSubmittedSearchQuery] = useState("");
-  const [submittedGenreCountrySearch, setSubmittedGenreCountrySearch] =
-    useState<GenreCountrySearch | null>(null);
-  const genreCountrySearch =
-    submittedGenreCountrySearch?.content === content ? submittedGenreCountrySearch : null;
+  const [submittedSearchIntent, setSubmittedSearchIntent] = useState<SearchIntent | null>(null);
+  const searchIntent = submittedSearchIntent?.content === content ? submittedSearchIntent : null;
   const triggered = !isEmpty(submittedSearchQuery);
   const { data, isFetching, isPending, fetchNextPage, isFetchingNextPage, hasNextPage } =
     useInfiniteQuery({
@@ -64,15 +65,16 @@ const SearchList = () => {
         "search-list",
         content,
         submittedSearchQuery,
-        genreCountrySearch?.genreId,
-        genreCountrySearch?.countryCode,
+        searchIntent && "personId" in searchIntent ? searchIntent.personId : null,
+        searchIntent && "genreId" in searchIntent ? searchIntent.genreId : null,
+        searchIntent && "genreId" in searchIntent ? searchIntent.countryCode : null,
       ],
       queryFn: ({ pageParam: page }) =>
         fetchData({
           page,
           type: content,
           query: submittedSearchQuery,
-          genreCountrySearch,
+          searchIntent,
         }),
       initialPageParam: 1,
       getNextPageParam: (lastPage) =>
@@ -90,9 +92,12 @@ const SearchList = () => {
   }, [content]);
 
   const renderSearchResults = () => {
-      const resultDescription = genreCountrySearch
-        ? `${genreCountrySearch.genreName} ${content === "movie" ? "movies" : "TV shows"} from ${genreCountrySearch.countryName}`
-        : `${content === "movie" ? "movies" : "TV series"} with query "${submittedSearchQuery}"`;
+      const resultDescription =
+        searchIntent && "personId" in searchIntent
+          ? `movies featuring ${searchIntent.personName}`
+          : searchIntent && "genreId" in searchIntent
+            ? `${searchIntent.genreName} ${content === "movie" ? "movies" : "TV shows"} from ${searchIntent.countryName}`
+            : `${content === "movie" ? "movies" : "TV series"} with query "${submittedSearchQuery}"`;
 
       if (isEmpty(data?.pages[0].results)) {
         return (
@@ -139,7 +144,7 @@ const SearchList = () => {
         isLoading={isFetching}
         onSearchSubmit={(value, intent) => {
           setSubmittedSearchQuery(value.trim());
-          setSubmittedGenreCountrySearch(intent ?? null);
+          setSubmittedSearchIntent(intent ?? null);
         }}
       />
       {triggered && (

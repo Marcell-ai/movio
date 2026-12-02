@@ -3,6 +3,7 @@ import type { CountryConfiguration, TMDB } from "tmdb-ts";
 type Params = Record<string, string | number | undefined>;
 type MovieDiscoverResult = Awaited<ReturnType<TMDB["discover"]["movie"]>>;
 type TvShowDiscoverResult = Awaited<ReturnType<TMDB["discover"]["tvShow"]>>;
+type PersonSearchResult = Awaited<ReturnType<TMDB["search"]["people"]>>;
 
 /**
  * Fetches TMDB data through our `/api/tmdb` route, which adds the visitor's token (kept in an
@@ -80,11 +81,17 @@ export const tmdb = {
     countries: () => get<CountryConfiguration[]>("configuration/countries"),
   },
   discover: {
-    movie: (options?: { page?: number; with_genres?: string; with_origin_country?: string }) =>
+    movie: (options?: {
+      page?: number;
+      with_genres?: string;
+      with_origin_country?: string;
+      with_cast?: string;
+    }) =>
       get<MovieDiscoverResult>("discover/movie", {
         page: options?.page,
         with_genres: options?.with_genres,
         with_origin_country: options?.with_origin_country,
+        with_cast: options?.with_cast,
       }),
     tvShow: (options?: { page?: number; with_genres?: string; with_origin_country?: string }) =>
       get<TvShowDiscoverResult>("discover/tv", {
@@ -99,6 +106,11 @@ export const tmdb = {
         query: options.query,
         page: options.page,
       })) as TMDB["search"]["movies"],
+    people: ((options) =>
+      get<PersonSearchResult>("search/person", {
+        query: options.query,
+        page: options.page,
+      })) as TMDB["search"]["people"],
     tvShows: ((options) =>
       get("search/tv", { query: options.query, page: options.page })) as TMDB["search"]["tvShows"],
   },

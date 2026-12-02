@@ -33,13 +33,14 @@ describe("sanitizeParams", () => {
         query: "  dune  ",
         page: "2",
         with_genres: "27",
+        with_cast: "12345",
         with_origin_country: "ID",
         append_to_response: "images,videos",
       }),
     );
 
     expect(params?.toString()).toBe(
-      "page=2&query=dune&with_genres=27&with_origin_country=ID&append_to_response=images%2Cvideos&include_image_language=en%2Cnull",
+      "page=2&query=dune&with_genres=27&with_cast=12345&with_origin_country=ID&append_to_response=images%2Cvideos&include_image_language=en%2Cnull",
     );
   });
 
@@ -50,6 +51,7 @@ describe("sanitizeParams", () => {
     ).toBeNull();
     expect(sanitizeParams(new URLSearchParams({ with_origin_country: "id" }))).toBeNull();
     expect(sanitizeParams(new URLSearchParams({ with_origin_country: "ID;DROP" }))).toBeNull();
+    expect(sanitizeParams(new URLSearchParams({ with_cast: "123,abc" }))).toBeNull();
   });
 
   it("rejects empty or oversized search queries", () => {

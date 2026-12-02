@@ -24,6 +24,12 @@ export const sanitizeParams = (searchParams: URLSearchParams): URLSearchParams |
     if (genres) params.set("with_genres", genres);
   }
 
+  const cast = searchParams.get("with_cast");
+  if (cast !== null) {
+    if (!/^[\d,|]+$/.test(cast)) return null;
+    params.set("with_cast", cast);
+  }
+
   const originCountry = searchParams.get("with_origin_country");
   if (originCountry !== null) {
     if (!/^[A-Z]{2}(,[A-Z]{2})*$/.test(originCountry)) return null;

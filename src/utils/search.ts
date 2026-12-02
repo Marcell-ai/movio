@@ -1,7 +1,7 @@
 import { tmdb } from "@/api/tmdb-client";
 import { ActionResponse, ContentType } from "@/types";
 import { isEmpty } from "@/utils/helpers";
-import type { CountryConfiguration, Genre, Movie, TV } from "tmdb-ts";
+import type { CountryConfiguration, Genre, Movie, Person, TV } from "tmdb-ts";
 
 export type SearchSuggestion = {
   id: number;
@@ -16,6 +16,14 @@ export type GenreCountrySearch = {
   countryCode: string;
   countryName: string;
 };
+
+export type ActorSearch = {
+  content: "movie";
+  personId: number;
+  personName: string;
+};
+
+export type SearchIntent = GenreCountrySearch | ActorSearch;
 
 const normalizeSearchTerm = (value: string) =>
   value
@@ -97,6 +105,20 @@ export const parseGenreCountrySearch = (
     countryCode: countryMatch.item.iso_3166_1,
     countryName: countryMatch.item.english_name,
   };
+};
+
+/** Matches an exact person name so Enter can search that person's movie credits. */
+export const parseActorSearch = (
+  query: string,
+  people: Pick<Person, "id" | "name">[],
+): ActorSearch | null => {
+  const normalizedQuery = normalizeSearchTerm(query);
+  if (!normalizedQuery) return null;
+
+  const person = people.find(
+    (candidate) => normalizeSearchTerm(candidate.name) === normalizedQuery,
+  );
+  return person ? { content: "movie", personId: person.id, personName: person.name } : null;
 };
 
 /** Merges movie and TV results into unique titles, best matches first. */

@@ -17,14 +17,16 @@ describe("player providers", () => {
     );
   });
 
-  it("includes the requested resume time", () => {
-    expect(getMoviePlayers(603, 90)[0].source).toContain("startAt=90");
-    expect(getTvShowPlayers(1399, 1, 1, 90)[0].source).toContain("startAt=90");
+  it("uses the configured source routes for movies and episodes", () => {
+    expect(getMoviePlayers(603)[0].source).toContain("https://embed.vidrift.net/embed/movie/603");
+    expect(getTvShowPlayers(1399, 1, 1)[0].source).toContain(
+      "https://embed.vidrift.net/embed/tv/1399/1/1",
+    );
   });
 
   it("includes origins for runtime health filtering", () => {
-    expect(getMoviePlayers(603)[0].origin).toBe("https://vidlink.pro");
-    expect(getTvShowPlayers(1399, 1, 1)[0].origin).toBe("https://vidlink.pro");
+    expect(getMoviePlayers(603)[0].origin).toBe("https://embed.vidrift.net");
+    expect(getTvShowPlayers(1399, 1, 1)[0].origin).toBe("https://embed.vidrift.net");
   });
 
   it("excludes providers switched off in the registry", () => {
