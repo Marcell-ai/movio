@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tmdb } from "@/api/tmdb-client";
 import type { CountryConfiguration, Genre } from "tmdb-ts";
-import { parseActorSearch, parseGenreCountrySearch } from "@/utils/search";
+import { parseGenreCountrySearch } from "@/utils/search";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -44,20 +44,6 @@ describe("parseGenreCountrySearch", () => {
       parseGenreCountrySearch("Indonesia horror 2024", "movie", genres, countries),
     ).toBeNull();
     expect(parseGenreCountrySearch("Indonesia", "movie", genres, countries)).toBeNull();
-  });
-});
-
-describe("parseActorSearch", () => {
-  it("recognizes an exact actor name for movie searches", () => {
-    expect(parseActorSearch("Stephen Chow", [{ id: 12345, name: "Stephen Chow" }])).toEqual({
-      content: "movie",
-      personId: 12345,
-      personName: "Stephen Chow",
-    });
-  });
-
-  it("does not treat a partial actor name as an exact actor search", () => {
-    expect(parseActorSearch("Stephen", [{ id: 12345, name: "Stephen Chow" }])).toBeNull();
   });
 });
 
