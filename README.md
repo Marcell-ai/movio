@@ -21,36 +21,24 @@ Movio is an open-source movie and TV discovery app built with Next.js. Browse ti
 1. Install [Bun](https://bun.sh/).
 2. Install dependencies with `bun install`.
 3. Start the development server with `bun dev` and open `http://localhost:3000`.
-4. On first launch, Movio asks for a TMDB API Read Access Token. Follow the [TMDB API token tutorial](#getting-a-tmdb-api-read-access-token) below, then paste the token into Movio.
+4. If no server token is configured, Movio asks for a TMDB API Read Access Token on first launch. You can instead configure one on the server so visitors do not need to enter a token.
 
-## Getting a TMDB API Read Access Token
+## Run without asking visitors for a token
 
-Movio uses the TMDB API catalog but does not ship a shared TMDB key. Each user supplies their own read access token.
+Set `TMDB_API_READ_ACCESS_TOKEN` in the deployment platform's server-side environment variables (or in a local `.env.local` file) to a TMDB API Read Access Token. Restart or redeploy the app after setting it. The server uses this token for requests when a visitor has not supplied their own, and the setup prompt is skipped.
+
+Keep the variable private: do not prefix it with `NEXT_PUBLIC_` or commit its value. This makes the deployment's TMDB access shared by its visitors, so configure appropriate rate limits and follow TMDB's API terms. The existing per-client rate limiter can be backed by Upstash Redis for deployments with multiple server instances.
+
+## Optional: use your own TMDB API Read Access Token
+
+You can use a personal token instead of, or when there is no, server-configured token:
 
 1. Go to [themoviedb.org](https://www.themoviedb.org/) and create a free account.
-2. Verify the account email address if TMDB requests it, then sign in.
-3. Open your profile menu in the top-right corner.
-4. Select **Settings**.
-5. Open **API** from the settings sidebar.
-6. If API access is not available yet, choose the option to request an API key. Use this app for the **Application Name** and describe it as a movie and TV discovery website.
-7. Complete TMDB's API application form. Personal or educational use is usually the appropriate choice for this project.
-8. After approval, return to [TMDB Settings → API](https://www.themoviedb.org/settings/api).
-9. Copy the **API Read Access Token**. It is a long JWT-style token and normally begins with `eyJ`.
+2. Open **Settings → API** and request API access if needed.
+3. Copy the **API Read Access Token** (the long Bearer token, normally beginning with `eyJ`), not the short API Key.
+4. Enter it in Movio's setup page. Movio validates it and stores it in an httpOnly cookie in that browser.
 
-Then:
-
-1. Open Movio.
-2. Enter the token on the setup page.
-3. Movio validates the token with TMDB and stores it in an httpOnly cookie.
-
-### What to copy
-
-- **Use:** API Read Access Token (Bearer token)
-- **Do not use:** the short API Key, account password, or session ID
-- A read access token should not be committed to Git or added to a public `.env` file
-- To replace or remove it, open **About** in Movio or visit `/setup`
-
-There is no `.env` file to configure. Each visitor supplies their own token. It is checked with TMDB, then stored in an httpOnly cookie in that browser, so page scripts can't read it and only the app's server sends it to TMDB. It stays saved when you close the app and is renewed every time you use it, so you only enter it once. You can replace or remove it from the About page (or at `/setup`). It is lost only if you clear the site's cookies, browse in a private window, or switch between a browser and an installed copy of the app (they keep separate cookies).
+The browser token takes precedence for that visitor. It stays saved and is renewed when Movio is used, and can be changed or removed from the About page (or at `/setup`).
 
 For deployment across multiple serverless instances, optional Upstash Redis credentials can be set:
 
@@ -79,7 +67,7 @@ The debug APKs are written to `android/app/build/outputs/apk/movio/debug/` and `
 
 ## Architecture
 
-- The App Router serves the UI and keeps the TMDB token in an httpOnly cookie.
+- The App Router serves the UI and uses a visitor's TMDB token from an httpOnly cookie, falling back to the optional server-side `TMDB_API_READ_ACCESS_TOKEN`.
 - Browser data requests go through `/api/tmdb/[...path]`, which validates allowed routes and parameters before forwarding requests to TMDB with a timeout.
 - Movie and TV player URLs are generated from the enabled provider registry in `src/config/players.ts`. The player page renders the selected provider in a sandboxed iframe, while source selection changes the provider without changing the content route.
 

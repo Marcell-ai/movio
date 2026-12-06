@@ -1,4 +1,4 @@
-import { TOKEN_COOKIE, isPlausibleToken } from "@/utils/token";
+import { TOKEN_COOKIE, resolveTmdbToken } from "@/utils/token";
 import { fetchWithRetry, sanitizeParams } from "@/utils/tmdb";
 import { checkRateLimit, getClientKey } from "@/utils/rate-limit";
 import { NextRequest } from "next/server";
@@ -83,8 +83,8 @@ export const GET = async (
     return Response.json({ success: false, status_message: "Invalid parameters" }, { status: 400 });
   }
 
-  const token = request.cookies.get(TOKEN_COOKIE)?.value;
-  if (!token || !isPlausibleToken(token)) return unauthorized("Missing TMDB token");
+  const token = resolveTmdbToken(request.cookies.get(TOKEN_COOKIE)?.value);
+  if (!token) return unauthorized("Missing TMDB token");
 
   let upstream: Response;
   try {

@@ -1,10 +1,16 @@
-import { TOKEN_COOKIE, isPlausibleToken, isSecureRequest, tokenCookieOptions } from "@/utils/token";
+import {
+  TOKEN_COOKIE,
+  getServerToken,
+  isPlausibleToken,
+  isSecureRequest,
+  tokenCookieOptions,
+} from "@/utils/token";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Gate: until a TMDB token has been saved, every page redirects to /setup (remembering where
- * the visitor was headed). This is a convenience redirect; the real check happens in
- * /api/tmdb, which refuses requests without a token that TMDB accepts.
+ * Gate: without a visitor token or server-managed token, pages redirect to /setup (remembering
+ * where the visitor was headed). This is a convenience redirect; the real check happens in
+ * /api/tmdb, which refuses requests without a usable token.
  *
  * Once a token is saved it is kept for good: each visit renews the cookie (sliding expiry), so
  * it only lapses if the app goes unused for over a year, and nothing in the app deletes it
@@ -19,9 +25,9 @@ export function proxy(request: NextRequest) {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   };
 
-  if (token) {
+  if (token || getServerToken()) {
     const response = NextResponse.next();
-    if (isPlausibleToken(token)) {
+    if (token && isPlausibleToken(token)) {
       response.cookies.set(
         TOKEN_COOKIE,
         token,

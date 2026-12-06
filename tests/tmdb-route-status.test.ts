@@ -18,6 +18,7 @@ const request = (url: string, ip: string) =>
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("TMDB route status handling", () => {
@@ -38,6 +39,7 @@ describe("TMDB route status handling", () => {
   });
 
   it("returns 401 when no token cookie exists", async () => {
+    vi.stubEnv("TMDB_API_READ_ACCESS_TOKEN", "");
     const response = await GET(
       request("http://localhost/api/tmdb/movie/popular", "198.51.100.32"),
       context(["movie", "popular"]),
@@ -46,11 +48,32 @@ describe("TMDB route status handling", () => {
   });
 
   it("allows the country configuration endpoint", async () => {
+    vi.stubEnv("TMDB_API_READ_ACCESS_TOKEN", "");
     const response = await GET(
       request("http://localhost/api/tmdb/configuration/countries", "198.51.100.34"),
       context(["configuration", "countries"]),
     );
     expect(response.status).toBe(401);
+  });
+
+  it("uses the configured server token when the visitor has no token cookie", async () => {
+    const token = `eyJ.${"a".repeat(40)}.signature`;
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubEnv("TMDB_API_READ_ACCESS_TOKEN", token);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await GET(
+      request("http://localhost/api/tmdb/movie/popular", "198.51.100.35"),
+      context(["movie", "popular"]),
+    );
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("https://api.themoviedb.org/3/movie/popular"),
+      expect.objectContaining({
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    );
   });
 
   it("returns 502 when upstream fetch fails", async () => {

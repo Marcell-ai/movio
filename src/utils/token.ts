@@ -5,6 +5,7 @@
  */
 
 export const TOKEN_COOKIE = "tmdb_token";
+export const TMDB_TOKEN_ENV = "TMDB_API_READ_ACCESS_TOKEN";
 
 /** TMDB "API Read Access Token": a JWT, so base64url characters plus dots. */
 const TOKEN_PATTERN = /^[A-Za-z0-9._-]{20,2048}$/;
@@ -14,6 +15,16 @@ const API_KEY_PATTERN = /^[a-f0-9]{32}$/i;
 
 export const isPlausibleToken = (value: string) => TOKEN_PATTERN.test(value);
 export const looksLikeApiKey = (value: string) => API_KEY_PATTERN.test(value);
+
+/** Returns the optional server-managed token without exposing it to browser code. */
+export const getServerToken = () => {
+  const token = process.env[TMDB_TOKEN_ENV]?.trim();
+  return token && isPlausibleToken(token) ? token : undefined;
+};
+
+/** Prefer a valid visitor token, falling back to the server token when one is configured. */
+export const resolveTmdbToken = (visitorToken?: string) =>
+  visitorToken && isPlausibleToken(visitorToken) ? visitorToken : getServerToken();
 
 /** Accepts what people paste: surrounding spaces or quotes, with or without a "Bearer " prefix. */
 export const cleanToken = (value: unknown): string => {
