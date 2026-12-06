@@ -51,7 +51,10 @@ const TvShowPlayer: React.FC<TvShowPlayerProps> = ({
   const attemptedProviders = useRef<Set<number>>(new Set([0]));
 
   const { mobile } = useBreakpoints();
-  const players = getTvShowPlayers(id, episode.season_number, episode.episode_number, startAt);
+  const players = useMemo(
+    () => getTvShowPlayers(id, episode.season_number, episode.episode_number, startAt),
+    [id, episode.season_number, episode.episode_number, startAt],
+  );
   const idle = useIdle(3000);
   const [sourceOpened, sourceHandlers] = useDisclosure(false);
   const [episodeOpened, episodeHandlers] = useDisclosure(false);
@@ -112,6 +115,10 @@ const TvShowPlayer: React.FC<TvShowPlayerProps> = ({
     setPreferredProvider(players[nextIndex].title);
   }, [offlineOrigins, players, selectedSource, setPreferredProvider, setSelectedSource]);
 
+  const handlePlayerError = useCallback(() => {
+    if (playerStatus === "loading") tryNextPlayer();
+  }, [playerStatus, tryNextPlayer]);
+
   const selectProvider = useCallback(
     (index: number) => {
       attemptedProviders.current = new Set([index]);
@@ -124,7 +131,7 @@ const TvShowPlayer: React.FC<TvShowPlayerProps> = ({
   );
 
   useEffect(() => {
-    if (!seen) return;
+    if (!seen || playerStatus !== "loading") return;
 
     fallbackTimer.current = setTimeout(() => {
       if (selectedSource === players.length - 1) setPlayerStatus("failed");
@@ -133,7 +140,7 @@ const TvShowPlayer: React.FC<TvShowPlayerProps> = ({
     return () => {
       if (fallbackTimer.current) clearTimeout(fallbackTimer.current);
     };
-  }, [PLAYER.source, seen, selectedSource, players.length, tryNextPlayer]);
+  }, [PLAYER.source, playerStatus, seen, selectedSource, players.length, tryNextPlayer]);
 
   return (
     <>
@@ -165,7 +172,7 @@ const TvShowPlayer: React.FC<TvShowPlayerProps> = ({
                 if (fallbackTimer.current) clearTimeout(fallbackTimer.current);
                 setPlayerStatus("loaded");
               }}
-              onError={tryNextPlayer}
+              onError={handlePlayerError}
               className={cn("z-10 h-full", { "pointer-events-none": idle && !mobile })}
             />
           )}

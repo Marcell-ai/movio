@@ -37,7 +37,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ movie, startAt }) => {
   const [offlineOrigins, setOfflineOrigins] = useState<Set<string>>(() => new Set());
   const attemptedProviders = useRef<Set<number>>(new Set([0]));
 
-  const players = getMoviePlayers(movie.id, startAt);
+  const players = useMemo(() => getMoviePlayers(movie.id, startAt), [movie.id, startAt]);
   const title = mutateMovieTitle(movie);
   const idle = useIdle(3000);
   const { mobile } = useBreakpoints();
@@ -97,6 +97,10 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ movie, startAt }) => {
     setPreferredProvider(players[nextIndex].title);
   }, [offlineOrigins, players, selectedSource, setPreferredProvider, setSelectedSource]);
 
+  const handlePlayerError = useCallback(() => {
+    if (playerStatus === "loading") tryNextPlayer();
+  }, [playerStatus, tryNextPlayer]);
+
   const selectProvider = useCallback(
     (index: number) => {
       attemptedProviders.current = new Set([index]);
@@ -109,7 +113,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ movie, startAt }) => {
   );
 
   useEffect(() => {
-    if (!seen) return;
+    if (!seen || playerStatus !== "loading") return;
 
     fallbackTimer.current = setTimeout(() => {
       if (selectedSource === players.length - 1) setPlayerStatus("failed");
@@ -118,7 +122,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ movie, startAt }) => {
     return () => {
       if (fallbackTimer.current) clearTimeout(fallbackTimer.current);
     };
-  }, [PLAYER.source, seen, selectedSource, players.length, tryNextPlayer]);
+  }, [PLAYER.source, playerStatus, seen, selectedSource, players.length, tryNextPlayer]);
 
   return (
     <>
@@ -146,7 +150,7 @@ const MoviePlayer: React.FC<MoviePlayerProps> = ({ movie, startAt }) => {
                 if (fallbackTimer.current) clearTimeout(fallbackTimer.current);
                 setPlayerStatus("loaded");
               }}
-              onError={tryNextPlayer}
+              onError={handlePlayerError}
               className={cn("z-10 h-full", { "pointer-events-none": idle && !mobile })}
             />
           )}
