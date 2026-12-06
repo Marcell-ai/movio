@@ -99,33 +99,38 @@ const TokenForm: React.FC<TokenFormProps> = ({ hasToken, next, rejected }) => {
           </ol>
 
           <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-            <Input
-              label="API Read Access Token"
-              placeholder="eyJhbGciOi…"
-              type={show ? "text" : "password"}
-              value={token}
-              onValueChange={(value) => {
-                setToken(value);
-                setError(null);
-              }}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck="false"
-              autoFocus
-              classNames={{ input: "select-text" }}
-              isInvalid={!!error}
-              errorMessage={error}
-              endContent={
-                <IconButton
-                  size="sm"
-                  variant="light"
-                  aria-label={show ? "Hide token" : "Show token"}
-                  type="button"
-                  onPress={() => setShow((visible) => !visible)}
-                  icon={show ? <EyeOff className="text-xl" /> : <Eye className="text-xl" />}
-                />
-              }
-            />
+            <div className="flex flex-col gap-2">
+              <label htmlFor="tmdb-token" className="text-sm font-medium text-foreground-500">
+                API Read Access Token
+              </label>
+              <Input
+                id="tmdb-token"
+                placeholder="Paste your TMDB API Read Access Token"
+                type={show ? "text" : "password"}
+                value={token}
+                onValueChange={(value) => {
+                  setToken(value);
+                  setError(null);
+                }}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck="false"
+                autoFocus
+                classNames={{ input: "select-text" }}
+                isInvalid={!!error}
+                errorMessage={error}
+                endContent={
+                  <IconButton
+                    size="sm"
+                    variant="light"
+                    aria-label={show ? "Hide token" : "Show token"}
+                    type="button"
+                    onPress={() => setShow((visible) => !visible)}
+                    icon={show ? <EyeOff className="text-xl" /> : <Eye className="text-xl" />}
+                  />
+                }
+              />
+            </div>
             <Button
               type="submit"
               color="primary"

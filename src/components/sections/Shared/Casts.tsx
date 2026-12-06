@@ -21,10 +21,16 @@ const CastsSection: React.FC<CastsSectionProps> = ({ type, casts }) => {
         {casts.map((cast) => {
           const avatar = getImageUrl(cast.profile_path, "avatar");
           return (
-            <div key={cast.credit_id} className="flex max-w-fit items-center px-1 py-2">
+            <div key={cast.credit_id} className="embla__slide flex w-64 items-center px-1 py-2">
               <User
                 name={cast.name}
                 description={cast.character}
+                classNames={{
+                  base: "w-full min-w-0",
+                  wrapper: "min-w-0",
+                  name: "truncate",
+                  description: "truncate",
+                }}
                 avatarProps={{
                   src: avatar,
                   size: "lg",
