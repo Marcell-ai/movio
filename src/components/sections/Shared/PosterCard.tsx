@@ -39,6 +39,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
   const releaseYear = new Date(date).getFullYear();
   const posterImage = getImageUrl(item.poster_path);
   const [imageFailed, setImageFailed] = useState(false);
+  const handleImageError = useCallback(() => setImageFailed(true), []);
   const displayedPoster = imageFailed ? "/poster-placeholder.svg" : posterImage;
   const HoverCard = type === "movie" ? MovieHoverCard : TvShowHoverCard;
   const { mobile } = useBreakpoints();
@@ -103,7 +104,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
                   src={displayedPoster}
                   loading="eager"
                   decoding="async"
-                  onError={() => setImageFailed(true)}
+                  onError={handleImageError}
                   radius="none"
                   classNames={{
                     wrapper: "absolute inset-0 z-0 size-full",
@@ -156,7 +157,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
                       decoding="async"
                       className="aspect-2/3 rounded-lg object-cover object-center group-hover:scale-110"
                       src={displayedPoster}
-                      onError={() => setImageFailed(true)}
+                      onError={handleImageError}
                     />
                   </div>
                 </div>

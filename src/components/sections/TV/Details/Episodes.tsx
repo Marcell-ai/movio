@@ -6,7 +6,7 @@ import { getImageUrl, getLoadingLabel, movieDurationString } from "@/utils/movie
 import { Card, CardBody, CardFooter, Chip, Image, Spinner } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { memo, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { Episode } from "tmdb-ts/dist/types/tv-episode";
 
 interface TvShowEpisodesSelectionProps {
@@ -86,6 +86,7 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
   withAnimation = true,
 }) => {
   const [imageFailed, setImageFailed] = useState(false);
+  const handleImageError = useCallback(() => setImageFailed(true), []);
   const imageUrl = imageFailed
     ? getImageUrl(undefined, "still")
     : getImageUrl(episode.still_path, "still");
@@ -121,7 +122,7 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
           decoding="async"
           height={120}
           width={mobile ? 180 : 220}
-          onError={() => setImageFailed(true)}
+          onError={handleImageError}
           className="rounded-r-none object-cover"
         />
         {!isNotReleased && (
@@ -173,6 +174,7 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
 
 const EpisodeGridCard: React.FC<EpisodeCardProps> = ({ episode, id }) => {
   const [imageFailed, setImageFailed] = useState(false);
+  const handleImageError = useCallback(() => setImageFailed(true), []);
   const imageUrl = imageFailed
     ? getImageUrl(undefined, "still")
     : getImageUrl(episode.still_path, "still");
@@ -203,7 +205,7 @@ const EpisodeGridCard: React.FC<EpisodeCardProps> = ({ episode, id }) => {
             src={imageUrl}
             loading="eager"
             decoding="async"
-            onError={() => setImageFailed(true)}
+            onError={handleImageError}
             className="aspect-video w-full rounded-b-none object-cover"
           />
           {!isNotReleased && (
