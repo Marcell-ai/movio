@@ -73,51 +73,52 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
           {...longPress()}
         >
           {variant === "full" && (
-            <div
-              className={cn(
-                "group motion-preset-focus relative aspect-2/3 w-full overflow-hidden rounded-2xl border border-white/10 text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,0,0,0.38)]",
-                ACCENT[type].cardBorder,
-              )}
-            >
-              {hovered && (
-                <Icon
-                  icon="line-md:play-filled"
-                  width="64"
-                  height="64"
-                  className="absolute-center z-20 text-white"
+            <div className="group w-full text-white">
+              <div
+                className={cn(
+                  "motion-preset-focus relative aspect-2/3 w-full overflow-hidden rounded-xl bg-[#141414] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,0,0,0.45)]",
+                  ACCENT[type].cardBorder,
+                )}
+              >
+                {hovered && (
+                  <Icon
+                    icon="line-md:play-filled"
+                    width="64"
+                    height="64"
+                    className="absolute-center z-20 text-white"
+                  />
+                )}
+                {item.adult && (
+                  <Chip
+                    color="danger"
+                    size="sm"
+                    variant="flat"
+                    className="absolute top-2 left-2 z-20"
+                  >
+                    18+
+                  </Chip>
+                )}
+                <Image
+                  alt={title}
+                  src={displayedPoster}
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
+                  onError={() => setImageFailed(true)}
+                  radius="none"
+                  classNames={{
+                    wrapper: "absolute inset-0 z-0 size-full",
+                    img: "size-full object-cover object-center transition duration-300 group-hover:scale-105 group-hover:opacity-75",
+                  }}
                 />
-              )}
-              {item.adult && (
-                <Chip
-                  color="danger"
-                  size="sm"
-                  variant="flat"
-                  className="absolute top-2 left-2 z-20"
-                >
-                  18+
-                </Chip>
-              )}
-              <div className="absolute bottom-0 z-2 h-1/2 w-full bg-linear-to-t from-black from-1%"></div>
-              <div className="absolute bottom-0 z-3 flex w-full flex-col gap-1 px-4 py-3">
+              </div>
+              <div className="mt-2 flex flex-col gap-0.5">
                 <h6 className="truncate text-sm font-semibold">{title}</h6>
-                <div className="flex justify-between text-xs">
+                <div className="flex justify-between gap-2 text-xs text-white/65">
                   <p>{releaseYear}</p>
                   <Rating rate={item.vote_average} />
                 </div>
               </div>
-              <Image
-                alt={title}
-                src={displayedPoster}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-                onError={() => setImageFailed(true)}
-                radius="none"
-                classNames={{
-                  wrapper: "absolute inset-0 z-0 size-full",
-                  img: "size-full object-cover object-center transition group-hover:scale-110 group-hover:opacity-70",
-                }}
-              />
             </div>
           )}
 

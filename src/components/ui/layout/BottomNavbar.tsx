@@ -2,9 +2,8 @@
 
 import { siteConfig } from "@/config/site";
 import clsx from "clsx";
-import { Link } from "@heroui/link";
+import { Chip, Link } from "@heroui/react";
 import { usePathname } from "next/navigation";
-import { Chip } from "@heroui/chip";
 
 const BottomNavbar = () => {
   const pathName = usePathname();

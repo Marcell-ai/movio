@@ -30,7 +30,7 @@ const HomeList: React.FC<HomeListProps> = ({ type, query, name, param, seeAllHre
   });
 
   return (
-    <section id={key} className="min-h-[250px] md:min-h-[300px]" ref={ref}>
+    <section id={key} className="min-h-[250px] px-4 sm:px-6 md:min-h-[300px] lg:px-12" ref={ref}>
       {isPending ? (
         <div className="flex w-full flex-col gap-5">
           <div className="flex grow items-center justify-between">
@@ -40,14 +40,14 @@ const HomeList: React.FC<HomeListProps> = ({ type, query, name, param, seeAllHre
           <Skeleton className="h-[250px] rounded-lg md:h-[300px]" />
         </div>
       ) : (
-        <div className="z-3 flex flex-col gap-3">
-          <div className="flex grow items-end justify-between border-b border-white/6 pb-3">
+        <div className="z-3 flex flex-col gap-2">
+          <div className="flex grow items-center justify-between border-b border-white/15 pb-2">
             <SectionTitle
               color={ACCENT[type].color}
               classNames={{
-                container: "gap-3",
-                indicator: "h-7 w-1",
-                title: "text-xl tracking-[-0.02em] md:text-2xl",
+                container: "gap-0",
+                indicator: "hidden",
+                title: "text-lg font-bold tracking-tight md:text-xl",
               }}
             >
               {name}
@@ -57,16 +57,16 @@ const HomeList: React.FC<HomeListProps> = ({ type, query, name, param, seeAllHre
               href={seeAllHref ?? `/discover?type=${param}${type === "tv" ? "&content=tv" : ""}`}
               isBlock
               color="foreground"
-              className="rounded-full px-3 text-xs tracking-wide uppercase"
+              className="rounded-full px-2 text-xs font-medium text-[#e50914] tracking-wide uppercase hover:text-white"
             >
-              See All &gt;
+              Explore all
             </Link>
           </div>
           <Carousel>
             {data?.results.map((item) => (
               <div
                 key={item.id}
-                className="embla__slide flex min-h-fit w-[clamp(140px,40vw,190px)] max-w-[190px] items-center px-1 py-2"
+                className="embla__slide flex min-h-fit w-[clamp(112px,16vw,176px)] max-w-[176px] items-start px-1 py-2"
               >
                 <PosterCard type={type} item={item} />
               </div>

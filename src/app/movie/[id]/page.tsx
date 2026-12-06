@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, use } from "react";
-import { Spinner } from "@heroui/spinner";
+import { Spinner } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { tmdb } from "@/api/tmdb-client";
 import { Cast } from "tmdb-ts/dist/types/credits";

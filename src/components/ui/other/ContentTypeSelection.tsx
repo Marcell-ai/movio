@@ -24,7 +24,7 @@ const ContentTypeSelection: React.FC<ContentTypeSelectionProps> = ({ onTypeChang
       variant="underlined"
       selectedKey={content}
       aria-label="Content Type Selection"
-      color={content === "movie" ? "primary" : "warning"}
+      color="primary"
       onSelectionChange={(value) => handleTabChange(value as ContentType)}
       classNames={{
         tabContent: "pb-2",

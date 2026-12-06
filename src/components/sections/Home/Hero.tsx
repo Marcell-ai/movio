@@ -75,7 +75,7 @@ const HomeHero: React.FC<HomeHeroProps> = ({ content }) => {
   }, [items.length]);
 
   if (loading) {
-    return <Skeleton className="h-[clamp(400px,72svh,520px)] w-full rounded-3xl md:rounded-[2rem]" />;
+    return <Skeleton className="h-[clamp(460px,68vw,760px)] w-full rounded-none md:h-[min(82svh,760px)]" />;
   }
 
   if (!items.length) return null;
@@ -89,7 +89,7 @@ const HomeHero: React.FC<HomeHeroProps> = ({ content }) => {
 
   return (
     <section
-      className="relative isolate h-[clamp(400px,72svh,520px)] w-full overflow-hidden rounded-3xl border border-white/10 bg-black md:rounded-[2rem]"
+      className="relative isolate h-[clamp(460px,68vw,760px)] w-full overflow-hidden bg-black md:h-[min(82svh,760px)]"
       aria-label={`Featured ${content === "movie" ? "movies" : "TV shows"}`}
     >
       <AnimatePresence mode="sync" initial={false}>
@@ -102,53 +102,51 @@ const HomeHero: React.FC<HomeHeroProps> = ({ content }) => {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ opacity: { duration: 1.1 }, scale: { duration: 8 } }}
-          className="absolute inset-0 size-full object-cover object-center"
+          className="absolute inset-0 size-full object-cover object-[62%_center] md:object-center"
           fetchPriority="high"
           decoding="async"
         />
       </AnimatePresence>
 
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,7,18,0.92)_0%,rgba(3,7,18,0.58)_42%,rgba(3,7,18,0.08)_75%,rgba(3,7,18,0.25)_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(3,7,18,0.88)_0%,transparent_52%,rgba(3,7,18,0.12)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.54)_38%,rgba(0,0,0,0.08)_78%,rgba(0,0,0,0.22)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(0deg,#080808_0%,rgba(8,8,8,0.8)_10%,transparent_56%,rgba(0,0,0,0.3)_100%)]" />
 
-      <div className="relative z-10 flex h-full max-w-2xl flex-col justify-end px-5 pb-16 sm:px-10 md:px-14 md:pb-20">
+      <div className="relative z-10 flex h-full max-w-3xl flex-col justify-center px-6 pt-10 pb-8 sm:px-10 md:px-[8%] md:pt-14">
         <motion.div
           key={`${item.id}-copy`}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65 }}
         >
-          <p className="mb-3 text-[11px] font-semibold tracking-[0.28em] text-white/70 uppercase">
-            Featured {content === "movie" ? "movie" : "series"}
+          <p className="mb-3 text-[10px] font-semibold tracking-[0.2em] text-white/75 uppercase md:text-xs">
+            {content === "movie" ? "Trending movie" : "Trending series"}
           </p>
-          <h1 className="max-w-xl text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white uppercase min-[375px]:text-4xl sm:text-5xl md:text-6xl">
+          <h1 className="max-w-2xl text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white uppercase min-[375px]:text-5xl sm:text-6xl md:text-7xl">
             {title}
           </h1>
-          <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-white/85">
-            {match > 0 && <span className="font-bold text-emerald-400">{match}% Match</span>}
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/85 md:text-sm">
+            {match > 0 && <span className="font-bold text-[#e50914]">{match}% Match</span>}
             {year && <span>{year}</span>}
-            <span className="rounded-sm border border-white/25 px-1.5 py-0.5 text-[10px] font-semibold">
-              {content === "movie" ? "HD" : "Series"}
+            <span className="rounded-sm border border-white/35 px-1.5 py-0.5 text-[10px] font-semibold">
+              {content === "movie" ? "MOVIE" : "SERIES"}
             </span>
-            <span className="text-white/70">
-              {content === "movie" ? "Movie" : "TV"}
-            </span>
+            <span className="text-white/70">★ {item.vote_average.toFixed(1)} TMDB</span>
           </div>
-          <p className="mt-5 line-clamp-3 max-w-xl text-sm leading-6 text-white/75 md:text-base">
+          <p className="mt-4 line-clamp-3 max-w-lg text-sm leading-6 text-white/80 md:mt-5 md:text-base">
             {item.overview || "Explore the story, cast, and available streaming sources."}
           </p>
-          <div className="mt-7 flex items-center gap-3">
+          <div className="mt-6 flex items-center gap-3">
             {content === "movie" ? (
               <Button
                 as={Link}
                 href={`/movie/${item.id}/player`}
-                color="default"
+                color="primary"
                 variant="solid"
                 radius="full"
-                className="h-12 px-6 font-bold text-black"
+                className="h-11 bg-[#e50914] px-5 font-bold text-white hover:bg-[#b20710] md:h-12 md:px-6"
                 startContent={<MdPlayArrow size={24} />}
               >
-                Watch Now
+                Play
               </Button>
             ) : null}
             <Button
@@ -156,10 +154,10 @@ const HomeHero: React.FC<HomeHeroProps> = ({ content }) => {
               href={`/${content}/${item.id}`}
               variant="flat"
               radius="full"
-              className="h-12 bg-white/12 px-5 font-semibold text-white backdrop-blur-md"
+              className="h-11 bg-white/15 px-5 font-semibold text-white backdrop-blur-md hover:bg-white/25 md:h-12"
               startContent={<MdInfoOutline size={20} />}
             >
-              More Info
+              More info
             </Button>
           </div>
         </motion.div>

@@ -24,9 +24,9 @@ export const ACCENT: Record<
     tabCursor: "bg-primary h-1 rounded-full",
   },
   tv: {
-    color: "warning",
-    iconButton: "hover:[&>svg]:scale-125 [&>svg]:hover:text-warning",
-    cardBorder: "hover:border-warning",
-    tabCursor: "bg-warning h-1 rounded-full",
+    color: "primary",
+    iconButton: "hover:[&>svg]:scale-125 [&>svg]:hover:text-primary",
+    cardBorder: "hover:border-primary",
+    tabCursor: "bg-primary h-1 rounded-full",
   },
 };

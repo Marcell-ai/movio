@@ -2,8 +2,7 @@
 
 import { cn } from "@/utils/helpers";
 import { Close } from "@/utils/icons";
-import { Button } from "@heroui/button";
-import { ScrollShadow } from "@heroui/react";
+import { Button, ScrollShadow } from "@heroui/react";
 import { Drawer, DialogProps } from "vaul";
 
 export type DrawerProps = DialogProps & {

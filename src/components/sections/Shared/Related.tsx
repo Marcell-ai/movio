@@ -4,7 +4,7 @@ import SectionTitle from "@/components/ui/other/SectionTitle";
 import Carousel from "@/components/ui/wrapper/Carousel";
 import { ContentType, TvShowListItem } from "@/types";
 import { ACCENT } from "@/utils/accent";
-import { Tab, Tabs } from "@heroui/tabs";
+import { Tab, Tabs } from "@heroui/react";
 import { Movie } from "tmdb-ts/dist/types";
 import PosterCard from "./PosterCard";
 

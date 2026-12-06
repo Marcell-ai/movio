@@ -1,33 +1,14 @@
-@import "tailwindcss";
 @import "./lightbox.css";
 
-@plugin '../utils/hero.ts';
-@plugin "tailwindcss-motion";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@source "../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
-
-@custom-variant dark (&:is(.dark *));
-
-@theme {
+:root {
   --liquid-glass-light: rgb(255 255 255 / 58%);
-  --liquid-glass-dark: rgb(18 18 24 / 62%);
+  --liquid-glass-dark: rgb(18 18 18 / 78%);
   --liquid-glass-border-light: rgb(255 255 255 / 24%);
   --liquid-glass-border-dark: rgb(255 255 255 / 10%);
-}
-
-@theme {
-  --animate-shine: shine 3s linear infinite;
-
-  --font-poppins: var(--font-poppins);
-
-  @keyframes shine {
-    0% {
-      background-position: 100%;
-    }
-    100% {
-      background-position: -100%;
-    }
-  }
 }
 
 /*
@@ -76,48 +57,48 @@
   }
 }
 
-@utility embla {
-  @apply overflow-hidden;
-}
+@layer utilities {
+  .embla {
+    @apply overflow-hidden;
+  }
 
-@utility embla__container {
-  @apply flex cursor-grab active:cursor-grabbing;
-}
+  .embla__container {
+    @apply flex cursor-grab active:cursor-grabbing;
+  }
 
-@utility embla__slide {
-  @apply min-w-0 flex-[0_0_auto];
-}
+  .embla__slide {
+    @apply min-w-0 flex-[0_0_auto];
+  }
 
-@utility absolute-center {
-  @apply absolute! top-1/2! left-1/2! float-none! -translate-x-1/2! -translate-y-1/2!;
-}
+  .absolute-center {
+    @apply !absolute !top-1/2 !left-1/2 !float-none !-translate-x-1/2 !-translate-y-1/2;
+  }
 
-@utility movie-grid {
-  @apply mx-auto grid w-full max-w-6xl grid-cols-2 justify-center gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6;
-}
+  .movie-grid {
+    @apply mx-auto grid w-full max-w-6xl grid-cols-2 justify-center gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6;
+  }
 
-@utility liquid-glass {
-  border: 1px solid var(--liquid-glass-border-dark);
-  background: var(--liquid-glass-dark);
-  backdrop-filter: blur(24px) saturate(145%);
-  -webkit-backdrop-filter: blur(24px) saturate(145%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%),
-    0 12px 36px rgb(0 0 0 / 18%);
+  .liquid-glass {
+    border: 1px solid var(--liquid-glass-border-dark);
+    background: var(--liquid-glass-dark);
+    backdrop-filter: blur(24px) saturate(145%);
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 12%),
+      0 12px 36px rgb(0 0 0 / 18%);
+  }
 }
 
 @layer base {
   html {
     background:
-      radial-gradient(circle at 12% 10%, rgb(0 110 238 / 16%), transparent 28rem),
-      radial-gradient(circle at 88% 18%, rgb(245 165 36 / 10%), transparent 24rem),
-      #09090b;
+      radial-gradient(circle at 90% 100%, rgb(229 9 20 / 8%), transparent 34rem),
+      #080808;
   }
 
   html.light {
     background:
-      radial-gradient(circle at 12% 10%, rgb(0 110 238 / 10%), transparent 28rem),
-      radial-gradient(circle at 88% 18%, rgb(245 165 36 / 8%), transparent 24rem),
+      radial-gradient(circle at 90% 100%, rgb(229 9 20 / 5%), transparent 34rem),
       #f7f7fa;
   }
 
@@ -125,21 +106,19 @@
     min-width: 320px;
     overflow-x: clip;
     background:
-      radial-gradient(circle at 20% 0%, rgb(0 110 238 / 8%), transparent 38rem),
-      radial-gradient(circle at 100% 35%, rgb(245 165 36 / 5%), transparent 32rem);
+      radial-gradient(circle at 100% 48%, rgb(229 9 20 / 4%), transparent 38rem);
     background-attachment: fixed;
     letter-spacing: -0.01em;
   }
 
   html.light body {
     background:
-      radial-gradient(circle at 20% 0%, rgb(0 110 238 / 6%), transparent 38rem),
-      radial-gradient(circle at 100% 35%, rgb(245 165 36 / 4%), transparent 32rem),
+      radial-gradient(circle at 100% 48%, rgb(229 9 20 / 3%), transparent 38rem),
       #f7f7fa;
   }
 
   ::selection {
-    background: rgb(0 110 238 / 35%);
+    background: rgb(229 9 20 / 42%);
   }
 
   ::-webkit-scrollbar {
@@ -201,7 +180,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #60a5fa;
+    outline: 3px solid #e50914;
     outline-offset: 4px;
   }
 
@@ -234,7 +213,7 @@
   :focus-visible {
     outline-width: 4px;
     outline-offset: 6px;
-    box-shadow: 0 0 0 6px rgb(96 165 250 / 24%);
+    box-shadow: 0 0 0 6px rgb(229 9 20 / 24%);
   }
 
   .embla__slide a:focus-visible {

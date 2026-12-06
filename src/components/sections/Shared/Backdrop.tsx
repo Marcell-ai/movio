@@ -1,6 +1,6 @@
 import { isEmpty } from "@/utils/helpers";
 import { getImageUrl } from "@/utils/movies";
-import { Image } from "@heroui/image";
+import { Image } from "@heroui/react";
 import { useWindowScroll } from "@mantine/hooks";
 import { useState } from "react";
 

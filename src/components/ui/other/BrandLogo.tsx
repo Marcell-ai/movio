@@ -14,11 +14,10 @@ const BrandLogo: React.FC<BrandLogoProps> = ({ animate = false, className }) => 
     <Link href="/" className="group">
       <span
         className={cn(
-          "flex items-center bg-linear-to-r from-transparent from-80% via-foreground to-transparent bg-size-[200%_100%] bg-clip-text bg-position-[40%] text-2xl font-semibold text-foreground/60 md:text-3xl",
-          "tracking-widest transition-[letter-spacing] group-hover:tracking-[0.2em]",
+          "flex items-center text-2xl font-black tracking-tight text-[#e50914] md:text-3xl",
+          "transition-transform group-hover:scale-[1.03]",
           {
             "animate-shine": animate,
-            "text-foreground": !animate,
           },
           Saira.className,
           className,
