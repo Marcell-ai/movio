@@ -90,7 +90,7 @@ export const timeAgo = (date: Date | string): string => {
  * If the path is not provided, a fallback URL is returned based on the image type.
  *
  * @param path - The path to the image resource. Optional.
- * @param type - The type of the image, which can be "poster", "backdrop", "title", or "avatar". Defaults to "poster".
+ * @param type - The image category used to choose the appropriate TMDB size. Defaults to "poster".
  * @param fullSize - A boolean indicating whether to fetch the full-size image. Defaults to false.
  * @returns A string representing the complete URL to the image.
  *
@@ -104,7 +104,7 @@ export const timeAgo = (date: Date | string): string => {
  */
 export const getImageUrl = (
   path?: string,
-  type: "poster" | "backdrop" | "title" | "avatar" = "poster",
+  type: "poster" | "backdrop" | "still" | "title" | "avatar" = "poster",
   fullSize?: boolean,
 ): string => {
   const size = fullSize
@@ -115,13 +115,15 @@ export const getImageUrl = (
         : "original"
     : type === "backdrop"
       ? "w780"
-      : type === "avatar"
-        ? "w185"
-        : "w185";
+      : type === "still"
+        ? "w300"
+        : type === "avatar"
+          ? "w185"
+          : "w185";
   const fallback =
     type === "poster"
       ? "/poster-placeholder.svg"
-      : type === "backdrop"
+      : type === "backdrop" || type === "still"
         ? "/backdrop-placeholder.svg"
         : "";
   return path ? `https://image.tmdb.org/t/p/${size}/${path.replace(/^\/+/, "")}` : fallback;

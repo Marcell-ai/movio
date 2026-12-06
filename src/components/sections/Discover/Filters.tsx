@@ -16,7 +16,7 @@ const DiscoverFilters = () => {
           disallowEmptySelection
           selectionMode="single"
           size="sm"
-          label="Type"
+          aria-label="Type"
           placeholder="Select type"
           className="max-w-xs"
           selectedKeys={[queryType]}

@@ -101,9 +101,8 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
                 <Image
                   alt={title}
                   src={displayedPoster}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
-                  fetchPriority="low"
                   onError={() => setImageFailed(true)}
                   radius="none"
                   classNames={{
@@ -127,7 +126,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
               isHoverable
               fullWidth
               shadow="md"
-              className="liquid-glass group h-full bg-secondary-background/55 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_20px_45px_rgba(0,0,0,0.32)]"
+              className="liquid-glass group bg-secondary-background/55 h-full transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_20px_45px_rgba(0,0,0,0.32)]"
             >
               <CardHeader className="flex items-center justify-center pb-0">
                 <div className="relative size-full">
@@ -153,9 +152,8 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
                     <Image
                       isBlurred
                       alt={title}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
-                      fetchPriority="low"
                       className="aspect-2/3 rounded-lg object-cover object-center group-hover:scale-110"
                       src={displayedPoster}
                       onError={() => setImageFailed(true)}

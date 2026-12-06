@@ -27,9 +27,9 @@ const CastsSection: React.FC<CastsSectionProps> = ({ type, casts }) => {
                 description={cast.character}
                 classNames={{
                   base: "w-full min-w-0",
-                  wrapper: "min-w-0",
-                  name: "truncate",
-                  description: "truncate",
+                  wrapper: "min-w-0 flex-1",
+                  name: "block truncate",
+                  description: "block w-full truncate",
                 }}
                 avatarProps={{
                   src: avatar,

@@ -17,6 +17,8 @@ const GenresSelect: React.FC<GenresSelectProps> = ({
   type = "movie",
   onGenreChange,
   isLoading,
+  label = "Genres",
+  placeholder = "Select genres",
   ...props
 }) => {
   const { data, isPending } = useQuery({
@@ -32,8 +34,8 @@ const GenresSelect: React.FC<GenresSelectProps> = ({
       size="sm"
       isLoading={isPending || isLoading}
       selectionMode="multiple"
-      label={props.label ?? "Genres"}
-      placeholder={props.placeholder ?? "Select genres"}
+      aria-label={props["aria-label"] ?? (typeof label === "string" ? label : "Genres")}
+      placeholder={placeholder}
       className={cn("max-w-xs", props.className)}
       onChange={({ target }) =>
         onGenreChange?.(

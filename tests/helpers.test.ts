@@ -21,12 +21,17 @@ describe("helpers", () => {
   });
 
   it("uses HTTPS and type-specific TMDB image sizes", () => {
-    expect(getImageUrl("/poster.jpg", "poster")).toBe(
-      "https://image.tmdb.org/t/p/w185/poster.jpg",
-    );
+    expect(getImageUrl("/poster.jpg", "poster")).toBe("https://image.tmdb.org/t/p/w185/poster.jpg");
     expect(getImageUrl("/backdrop.jpg", "backdrop")).toBe(
       "https://image.tmdb.org/t/p/w780/backdrop.jpg",
     );
+    expect(getImageUrl("/episode.jpg", "still")).toBe(
+      "https://image.tmdb.org/t/p/w300/episode.jpg",
+    );
+    expect(getImageUrl("/episode.jpg", "still", true)).toBe(
+      "https://image.tmdb.org/t/p/original/episode.jpg",
+    );
+    expect(getImageUrl(undefined, "still")).toBe("/backdrop-placeholder.svg");
     expect(getImageUrl("/backdrop.jpg", "backdrop", true)).toBe(
       "https://image.tmdb.org/t/p/w1280/backdrop.jpg",
     );

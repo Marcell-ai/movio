@@ -6,7 +6,7 @@ import { getImageUrl, getLoadingLabel, movieDurationString } from "@/utils/movie
 import { Card, CardBody, CardFooter, Chip, Image, Spinner } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Episode } from "tmdb-ts/dist/types/tv-episode";
 
 interface TvShowEpisodesSelectionProps {
@@ -85,7 +85,10 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
   id,
   withAnimation = true,
 }) => {
-  const imageUrl = getImageUrl(episode.still_path);
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageUrl = imageFailed
+    ? getImageUrl(undefined, "still")
+    : getImageUrl(episode.still_path, "still");
   const { mobile } = useBreakpoints();
   const isNotReleased = !episode.air_date || new Date(episode.air_date) > new Date();
   const isOdd = order % 2 !== 0;
@@ -114,10 +117,11 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
         <Image
           alt={episode.name}
           src={imageUrl}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           height={120}
           width={mobile ? 180 : 220}
+          onError={() => setImageFailed(true)}
           className="rounded-r-none object-cover"
         />
         {!isNotReleased && (
@@ -146,20 +150,20 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
           {episode.episode_number}
         </Chip>
       </div>
-      <CardBody className="flex space-y-1">
+      <CardBody className="flex min-w-0 space-y-1">
         <p
           title={episode.name}
           className={cn(
-            "line-clamp-1 text-xl font-semibold transition-colors",
+            "line-clamp-1 min-w-0 text-xl font-semibold transition-colors",
             !isNotReleased && "group-hover:text-warning",
           )}
         >
           {episode.name}
         </p>
-        <p className="text-content4-foreground line-clamp-1 text-xs">
+        <p className="text-content4-foreground line-clamp-1 min-w-0 text-xs">
           {formatDate(episode.air_date, "en-US")}
         </p>
-        <p className="text-foreground-500 line-clamp-2 text-sm" title={episode.overview}>
+        <p className="text-foreground-500 line-clamp-2 min-w-0 text-sm" title={episode.overview}>
           {episode.overview}
         </p>
       </CardBody>
@@ -168,7 +172,10 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
 };
 
 const EpisodeGridCard: React.FC<EpisodeCardProps> = ({ episode, id }) => {
-  const imageUrl = getImageUrl(episode.still_path);
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageUrl = imageFailed
+    ? getImageUrl(undefined, "still")
+    : getImageUrl(episode.still_path, "still");
   const isNotReleased = !episode.air_date || new Date(episode.air_date) > new Date();
   const href = !isNotReleased
     ? `/tv/${id}/${episode.season_number}/${episode.episode_number}/player`
@@ -194,6 +201,9 @@ const EpisodeGridCard: React.FC<EpisodeCardProps> = ({ episode, id }) => {
           <Image
             alt={episode.name}
             src={imageUrl}
+            loading="eager"
+            decoding="async"
+            onError={() => setImageFailed(true)}
             className="aspect-video w-full rounded-b-none object-cover"
           />
           {!isNotReleased && (
