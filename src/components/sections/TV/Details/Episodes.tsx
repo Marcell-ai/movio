@@ -123,7 +123,7 @@ export const EpisodeListCard: React.FC<EpisodeCardProps> = ({
           height={120}
           width={mobile ? 180 : 220}
           onError={handleImageError}
-          className="rounded-r-none object-cover"
+          className="rounded-r-none object-cover !opacity-100"
         />
         {!isNotReleased && (
           <div className="absolute inset-0 flex items-center justify-center">
@@ -206,7 +206,7 @@ const EpisodeGridCard: React.FC<EpisodeCardProps> = ({ episode, id }) => {
             loading="eager"
             decoding="async"
             onError={handleImageError}
-            className="aspect-video w-full rounded-b-none object-cover"
+            className="aspect-video w-full rounded-b-none object-cover !opacity-100"
           />
           {!isNotReleased && (
             <div className="absolute inset-0 flex items-center justify-center">
