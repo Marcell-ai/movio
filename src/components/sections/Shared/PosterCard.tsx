@@ -108,7 +108,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
                   radius="none"
                   classNames={{
                     wrapper: "absolute inset-0 z-0 size-full",
-                    img: "size-full object-cover object-center transition duration-300 group-hover:scale-105 group-hover:opacity-75",
+                    img: "size-full object-cover object-center !opacity-100 transition duration-300 group-hover:scale-105 group-hover:!opacity-75",
                   }}
                 />
               </div>
@@ -155,7 +155,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ type, item, variant = "full" })
                       alt={title}
                       loading="eager"
                       decoding="async"
-                      className="aspect-2/3 rounded-lg object-cover object-center group-hover:scale-110"
+                      className="aspect-2/3 rounded-lg object-cover object-center !opacity-100 group-hover:scale-110"
                       src={displayedPoster}
                       onError={handleImageError}
                     />
