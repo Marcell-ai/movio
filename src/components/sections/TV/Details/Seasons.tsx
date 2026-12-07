@@ -16,6 +16,7 @@ import { Grid, List, Search, SortAlpha } from "@/utils/icons";
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
 import dynamic from "next/dynamic";
 import IconButton from "@/components/ui/button/IconButton";
+import { dropdownSelectClassNames } from "@/components/ui/input/selectStyles";
 import SectionTitle from "@/components/ui/other/SectionTitle";
 import { titleCase } from "string-ts";
 const TvShowEpisodesSelection = dynamic(() => import("./Episodes"));
@@ -44,7 +45,8 @@ const TvShowsSeasonsSelection = forwardRef<HTMLElement, Props>(({ id, seasons },
             aria-label="Seasons"
             selectedKeys={[seasonNumber]}
             disallowEmptySelection={true}
-            classNames={{ trigger: "border-2 border-foreground-200" }}
+            variant="bordered"
+            classNames={dropdownSelectClassNames}
             onChange={(e) => {
               close();
               setSearch("");

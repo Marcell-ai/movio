@@ -1,4 +1,5 @@
 import GenresSelect from "@/components/ui/input/GenresSelect";
+import { dropdownSelectClassNames } from "@/components/ui/input/selectStyles";
 import ContentTypeSelection from "@/components/ui/other/ContentTypeSelection";
 import useDiscoverFilters from "@/hooks/useDiscoverFilters";
 import { DiscoverMoviesFetchQueryType } from "@/types/movie";
@@ -16,9 +17,11 @@ const DiscoverFilters = () => {
           disallowEmptySelection
           selectionMode="single"
           size="sm"
+          variant="bordered"
           aria-label="Type"
           placeholder="Select type"
           className="max-w-xs"
+          classNames={dropdownSelectClassNames}
           selectedKeys={[queryType]}
           onChange={({ target }) => {
             setQueryType(target.value as DiscoverMoviesFetchQueryType);

@@ -1,6 +1,7 @@
 import { tmdb } from "@/api/tmdb-client";
 import { ContentType } from "@/types";
 import { cn } from "@/utils/helpers";
+import { dropdownSelectClassNames } from "@/components/ui/input/selectStyles";
 import { Select, SelectItem, SelectProps } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -19,6 +20,7 @@ const GenresSelect: React.FC<GenresSelectProps> = ({
   isLoading,
   label = "Genres",
   placeholder = "Select genres",
+  classNames: customClassNames,
   ...props
 }) => {
   const { data, isPending } = useQuery({
@@ -32,11 +34,20 @@ const GenresSelect: React.FC<GenresSelectProps> = ({
     <Select
       {...props}
       size="sm"
+      variant="bordered"
       isLoading={isPending || isLoading}
       selectionMode="multiple"
       aria-label={props["aria-label"] ?? (typeof label === "string" ? label : "Genres")}
       placeholder={placeholder}
       className={cn("max-w-xs", props.className)}
+      classNames={{
+        ...dropdownSelectClassNames,
+        ...customClassNames,
+        trigger: cn(dropdownSelectClassNames.trigger, customClassNames?.trigger),
+        innerWrapper: cn(dropdownSelectClassNames.innerWrapper, customClassNames?.innerWrapper),
+        value: cn(dropdownSelectClassNames.value, customClassNames?.value),
+        selectorIcon: cn(dropdownSelectClassNames.selectorIcon, customClassNames?.selectorIcon),
+      }}
       onChange={({ target }) =>
         onGenreChange?.(
           target.value === ""
